@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librería El Lector | Catálogo Literario</title>
+    <!-- Meta etiquetas Open Graph para WhatsApp e Instagram -->
+    <meta property="og:title" content="Reader´s Library | Catálogo Literario">
+    <meta property="og:description" content="Explora clásicos, ficción, ciencia ficción e historia. Pide directo por WhatsApp.">
+    <meta property="og:type" content="website">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (títulos elegantes) e Inter (lectura clara) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Configuración de paleta personalizada en Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        crema: {
+                            50: '#FDFBF7',
+                            100: '#F7F1E5',
+                            200: '#EDE2CC',
+                        },
+                        cafe: {
+                            700: '#4A3628',
+                            800: '#35261B',
+                            900: '#231811',
+                        },
+                        terracota: {
+                            500: '#B85D3B',
+                            600: '#9E492B',
+                            700: '#82381F',
+                        },
+                        dorado: {
+                            400: '#D4AF37',
+                            500: '#B89226',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .book-spine {
+            box-shadow: inset 6px 0 12px rgba(0, 0, 0, 0.25), inset -2px 0 6px rgba(255, 255, 255, 0.15);
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-toast {
+            animation: slideUp 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-crema-50 text-cafe-900 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Barra de Navegación Sticky -->
+    <header class="sticky top-0 z-30 bg-cafe-900 text-crema-50 shadow-lg border-b border-dorado-500/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <div class="flex items-center justify-between">
+                    <a href="#" class="flex items-center gap-3 group" onclick="resetFilters(event)">
+                        <div class="w-10 h-10 rounded-full bg-terracota-600 flex items-center justify-center border border-dorado-400/60 shadow-inner group-hover:bg-terracota-500 transition">
+                            <i data-lucide="book-open" class="w-5 h-5 text-crema-50"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-wide text-crema-50 leading-none">
+                                Reader´s Library
+                            </h1>
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-dorado-400 font-medium">El Hogar Del Libro</span>
+                        </div>
+                    </a>
+
+                    <div class="md:hidden flex items-center gap-2">
+                        <button onclick="toggleCart(true)" class="relative p-2.5 rounded-full bg-cafe-800 hover:bg-cafe-700 border border-dorado-400/30 transition" aria-label="Abrir carrito">
+                            <i data-lucide="shopping-bag" class="w-5 h-5 text-crema-50"></i>
+                            <span id="cart-badge-mobile" class="absolute -top-1 -right-1 bg-terracota-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex items-center gap-2.5">
+                    <button onclick="openAddBookModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-cafe-800 hover:bg-cafe-700 text-crema-50 font-medium text-sm border border-dorado-400/40 shadow-md transition active:scale-95">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-dorado-400"></i>
+                        <span>Añadir libro</span>
+                    </button>
+                    <button onclick="toggleCart(true)" class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-terracota-600 hover:bg-terracota-500 text-crema-50 font-medium text-sm border border-dorado-400/40 shadow-md transition active:scale-95">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span>Mi Carrito</span>
+                        <span id="cart-badge-desktop" class="bg-cafe-900 text-dorado-400 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Hero Compacto -->
+    <section class="bg-gradient-to-br from-cafe-800 via-cafe-900 to-cafe-800 text-crema-50 border-b border-dorado-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="max-w-2xl text-center md:text-left">
+                <p class="text-dorado-400 text-xs uppercase tracking-[0.25em] font-semibold mb-2">Hogar de historias desde México</p>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-3">
+                    Historias que perduran, ediciones para coleccionar
+                </h2>
+                <p class="text-crema-200/80 text-sm sm:text-base font-light">
+                    Explora nuestra selección de mundos nuevos por descubrir.
+                </p>
+            </div>
+            <div class="hidden md:flex items-center gap-4 bg-cafe-700/40 border border-dorado-400/20 rounded-2xl p-5 backdrop-blur-sm">
+                <i data-lucide="truck" class="w-8 h-8 text-dorado-400 shrink-0"></i>
+                <div>
+                    <p class="font-serif text-lg font-semibold text-crema-50">Envío gratis</p>
+                    <p class="text-xs text-crema-200/80">En compras mayores a $1000 MXN</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Sección de Últimos Lanzamientos -->
+        <section id="latest-releases-section" class="mb-10">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-terracota-600/10 text-terracota-600 flex items-center justify-center border border-terracota-500/20">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-serif text-xl sm:text-2xl font-bold text-cafe-900 leading-tight">Últimos lanzamientos</h2>
+                        <p class="text-xs text-cafe-700">Las ediciones más recientes de nuestro catálogo</p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-dorado-500 bg-cafe-900 px-3 py-1 rounded-full border border-dorado-400/30">
+                    <i data-lucide="clock" class="w-3 h-3 text-dorado-400"></i>
+                    Novedades
+                </span>
+            </div>
+            <div id="latest-releases-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- Barra de Filtros y Ordenamiento -->
+        <div class="bg-crema-100 rounded-2xl p-4 sm:p-5 shadow-sm border border-crema-200 mb-8 space-y-4">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-cafe-700 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                    id="search-input"
+                    type="text"
+                    oninput="handleSearch(this.value)"
+                    placeholder="Buscar por título, autor o ISBN-13..."
+                    class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm focus:outline-none focus:ring-2 focus:ring-terracota-500"
+                >
+                <button
+                    id="clear-search"
+                    type="button"
+                    onclick="clearSearch()"
+                    class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-cafe-700 hover:text-terracota-600 p-1"
+                    aria-label="Limpiar búsqueda"
+                >
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2" id="category-filters"></div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-3 border-t lg:border-t-0 border-crema-200 pt-3 lg:pt-0 flex-wrap">
+                    <button onclick="openAddBookModal()" class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-terracota-600 hover:bg-terracota-500 text-crema-50 text-xs font-medium shadow-sm transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Añadir libro</span>
+                    </button>
+                    <span id="results-count" class="text-xs font-medium text-cafe-700 whitespace-nowrap">Mostrando 12 libros</span>
+                    <div class="flex items-center gap-2">
+                        <label for="sort-select" class="text-xs text-cafe-700 hidden sm:inline">Ordenar:</label>
+                        <select id="sort-select" onchange="handleSort(this.value)" class="bg-crema-50 border border-crema-200 text-cafe-900 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-terracota-500 cursor-pointer">
+                            <option value="featured">Destacados</option>
+                            <option value="price-asc">Precio: menor a mayor</option>
+                            <option value="price-desc">Precio: mayor a menor</option>
+                            <option value="title-asc">Título: A - Z</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuadrícula de Libros -->
+        <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+        <!-- Estado vacío -->
+        <div id="empty-state" class="hidden text-center py-16 px-4">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-crema-100 flex items-center justify-center border border-crema-200">
+                <i data-lucide="book-x" class="w-8 h-8 text-terracota-500"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-cafe-900 mb-2">No encontramos resultados</h3>
+            <p class="text-cafe-700 text-sm mb-6">Prueba con otro título, autor o selecciona otra categoría.</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-terracota-600 hover:bg-terracota-500 text-crema-50 text-sm font-medium transition shadow">
+                Ver todo el catálogo
+            </button>
+        </div>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="bg-cafe-900 text-crema-100 border-t border-dorado-500/30 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <i data-lucide="book-open" class="w-6 h-6 text-dorado-400"></i>
+                        <h3 class="font-serif text-xl font-bold text-crema-50">Reader´s Library</h3>
+                    </div>
+                    <p class="text-sm text-crema-200/75 leading-relaxed">
+                        Un espacio dedicado a los amantes de las historias. Seleccionamos cada obra con esmero para acompañarte en cada lectura.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-serif text-lg font-semibold text-dorado-400 mb-3">Visítanos</h4>
+                    <ul class="space-y-2.5 text-sm text-crema-200/80">
+                        <li class="flex items-start gap-2.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-terracota-500 mt-0.5 shrink-0"></i>
+                            <span>Hermenegildo Galeana 26, El Gigante, 55709 San Francisco Coacalco, Méx.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i data-lucide="clock" class="w-4 h-4 text-terracota-500 mt-0.5 shrink-0"></i>
+                            <span>Lun - Vie: 10:00 a 20:00 hrs<br>Sáb - Dom: 11:00 a 19:00 hrs</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-serif text-lg font-semibold text-dorado-400 mb-3">Contacto</h4>
+                    <ul class="space-y-2.5 text-sm text-crema-200/80">
+                        <li class="flex items-center gap-2.5">
+                            <i data-lucide="phone" class="w-4 h-4 text-terracota-500 shrink-0"></i>
+                            <span>+52 (55) 5579101167</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i data-lucide="mail" class="w-4 h-4 text-terracota-500 shrink-0"></i>
+                            <span>hola@libreriaellector.mx</span>
+                        </li>
+                        <li class="flex items-center gap-3 pt-2">
+                            <a href="#" class="p-2 rounded-full bg-cafe-800 hover:bg-terracota-600 transition" aria-label="Instagram"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+                            <a href="#" class="p-2 rounded-full bg-cafe-800 hover:bg-terracota-600 transition" aria-label="Facebook"><i data-lucide="facebook" class="w-4 h-4"></i></a>
+                            <a href="#" class="p-2 rounded-full bg-cafe-800 hover:bg-terracota-600 transition" aria-label="Twitter"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-cafe-700/60 mt-10 pt-6 text-center text-xs text-crema-200/50">
+                © 2027 Reader´s Library. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Detalles del Libro -->
+    <div id="book-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cafe-900/75 backdrop-blur-sm" onclick="handleModalBackdrop(event)">
+        <div class="bg-crema-50 rounded-3xl max-w-2xl w-full shadow-2xl border border-crema-200 overflow-hidden max-h-[90vh] flex flex-col relative">
+            <button onclick="closeModal()" class="p-2 rounded-full bg-crema-100/90 hover:bg-terracota-500 hover:text-white text-cafe-900 transition shadow absolute right-3 top-3 z-10" aria-label="Cerrar detalles">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="modal-content" class="overflow-y-auto p-6 sm:p-8"></div>
+        </div>
+    </div>
+
+    <!-- Modal para Añadir Nuevo Libro -->
+    <div id="add-book-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cafe-900/75 backdrop-blur-sm" onclick="handleAddModalBackdrop(event)">
+        <div class="bg-crema-50 rounded-3xl max-w-2xl w-full shadow-2xl border border-crema-200 overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 bg-cafe-900 text-crema-50 flex items-center justify-between border-b border-dorado-500/30 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="book-plus" class="w-5 h-5 text-dorado-400"></i>
+                    <h3 class="font-serif text-xl font-bold">Añadir nuevo libro al catálogo</h3>
+                </div>
+                <button onclick="closeAddBookModal()" class="p-1.5 rounded-full hover:bg-cafe-700 text-crema-200 transition" aria-label="Cerrar formulario">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="add-book-form" onsubmit="handleAddBookSubmit(event)" class="overflow-y-auto p-6 space-y-4">
+                <div id="form-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs px-4 py-2.5 font-medium"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="new-title" class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-1">Título del libro <span class="text-terracota-600">*</span></label>
+                        <input id="new-title" type="text" required placeholder="Ej. Crónica de una muerte anunciada" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm focus:outline-none focus:ring-2 focus:ring-terracota-500">
+                    </div>
+
+                    <div>
+                        <label for="new-author" class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-1">Autor <span class="text-terracota-600">*</span></label>
+                        <input id="new-author" type="text" required placeholder="Ej. Gabriel García Márquez" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm focus:outline-none focus:ring-2 focus:ring-terracota-500">
+                    </div>
+
+                    <div>
+                        <label for="new-category" class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-1">Categoría</label>
+                        <select id="new-category" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm focus:outline-none focus:ring-2 focus:ring-terracota-500 cursor-pointer">
+                            <option value="Ficción">Ficción</option>
+                            <option value="Clásicos">Clásicos</option>
+                            <option value="Ciencia Ficción">Ciencia Ficción</option>
+                            <option value="Historia">Historia</option>
+                            <option value="Desarrollo Personal">Desarrollo Personal</option>
+                            <option value="Infantil">Infantil</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="new-price" class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-1">Precio (MXN) <span class="text-terracota-600">*</span></label>
+                        <input id="new-price" type="number" min="1" step="0.01" required placeholder="Ej. 320" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm focus:outline-none focus:ring-2 focus:ring-terracota-500">
+                    </div>
+
+                    <div>
+                        <label for="new-isbn" class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-1">ISBN-13 <span class="text-terracota-600">*</span></label>
+                        <input id="new-isbn" type="text" required placeholder="Ej. 978-607-07-1234-5" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-terracota-500">
+                    </div>
+
+                    <div>
+                        <label for="new-publisher" class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-1">Editorial (opcional)</label>
+                        <input id="new-publisher" type="text" placeholder="Por defecto: Edición Independiente" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm focus:outline-none focus:ring-2 focus:ring-terracota-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="new-year" class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-1">Año</label>
+                            <input id="new-year" type="number" min="1400" max="2030" placeholder="2026" class="w-full px-3 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm focus:outline-none focus:ring-2 focus:ring-terracota-500">
+                        </div>
+                        <div>
+                            <label for="new-pages" class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-1">Páginas</label>
+                            <input id="new-pages" type="number" min="1" placeholder="250" class="w-full px-3 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm focus:outline-none focus:ring-2 focus:ring-terracota-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-2">Color de portada</label>
+                    <div id="cover-color-picker" class="grid grid-cols-4 sm:grid-cols-8 gap-2.5"></div>
+                    <input type="hidden" id="new-cover-gradient" value="from-[#7C2D12] via-[#9A3412] to-[#431407]">
+                </div>
+
+                <div>
+                    <label for="new-synopsis" class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-1">Sinopsis breve</label>
+                    <textarea id="new-synopsis" rows="3" placeholder="Escribe una breve descripción de la obra..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm focus:outline-none focus:ring-2 focus:ring-terracota-500 resize-none"></textarea>
+                </div>
+
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-2 border-t border-crema-200">
+                    <button type="button" onclick="closeAddBookModal()" class="px-5 py-2.5 rounded-xl border border-crema-200 text-cafe-800 hover:bg-crema-100 text-sm font-medium transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-terracota-600 hover:bg-terracota-500 text-crema-50 text-sm font-semibold shadow-md transition flex items-center justify-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        Guardar libro
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Contraseña para Añadir Libro -->
+    <div id="add-book-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cafe-900/75 backdrop-blur-sm" onclick="handleAuthModalBackdrop(event)">
+        <div class="bg-crema-50 rounded-3xl max-w-sm w-full shadow-2xl border border-crema-200 overflow-hidden">
+            <div class="px-6 py-4 bg-cafe-900 text-crema-50 flex items-center justify-between border-b border-dorado-500/30">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="lock" class="w-5 h-5 text-dorado-400"></i>
+                    <h3 class="font-serif text-lg font-bold">Acceso restringido</h3>
+                </div>
+                <button onclick="closeAddBookAuthModal()" class="p-1.5 rounded-full hover:bg-cafe-700 text-crema-200 transition" aria-label="Cerrar ventana de contraseña">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="verifyAddBookPassword(event)" class="p-6 space-y-4">
+                <p class="text-xs text-cafe-700 leading-relaxed">
+                    Ingresa la contraseña para añadir nuevos libros al catálogo.
+                </p>
+                <div>
+                    <label for="add-book-password" class="block text-xs font-semibold text-cafe-800 uppercase tracking-wider mb-1">Contraseña</label>
+                    <input
+                        id="add-book-password"
+                        type="password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="••••"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-crema-200 text-cafe-900 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-terracota-500"
+                    >
+                </div>
+                <div id="auth-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs px-3.5 py-2 font-medium">
+                    Contraseña incorrecta. Inténtalo de nuevo.
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeAddBookAuthModal()" class="px-4 py-2 rounded-xl border border-crema-200 text-cafe-800 hover:bg-crema-100 text-xs font-medium transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-terracota-600 hover:bg-terracota-500 text-crema-50 text-xs font-semibold shadow-sm transition">
+                        Desbloquear
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Fondo oscuro del Carrito -->
+    <div id="cart-backdrop" class="fixed inset-0 z-40 hidden bg-cafe-900/60 backdrop-blur-sm transition-opacity" onclick="toggleCart(false)"></div>
+
+    <!-- Drawer Lateral del Carrito -->
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-crema-50 shadow-2xl border-l border-crema-200 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-6 py-4 bg-cafe-900 text-crema-50 flex items-center justify-between border-b border-dorado-500/30">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-dorado-400"></i>
+                <h3 class="font-serif text-xl font-bold">Mi Carrito</h3>
+            </div>
+            <button onclick="toggleCart(false)" class="p-1.5 rounded-full hover:bg-cafe-700 text-crema-200 transition" aria-label="Cerrar carrito">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+        <div class="p-5 bg-crema-100 border-t border-crema-200 space-y-3">
+            <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-cafe-800 mb-1.5">Método de entrega</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="delivery-shipping" onclick="setDeliveryMethod('shipping')" class="py-2 px-3 rounded-xl text-xs font-semibold border border-cafe-900 bg-cafe-900 text-crema-50 transition">
+                        Envío a domicilio
+                    </button>
+                    <button type="button" id="delivery-pickup" onclick="setDeliveryMethod('pickup')" class="py-2 px-3 rounded-xl text-xs font-semibold border border-crema-200 bg-white text-cafe-800 hover:border-terracota-500 transition">
+                        Recoger en tienda
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label for="gift-note-input" class="block text-[11px] font-semibold uppercase tracking-wider text-cafe-800 mb-1">Dedicatoria / regalo (opcional)</label>
+                <input id="gift-note-input" type="text" maxlength="140" placeholder="Ej. Para María, con cariño..." class="w-full px-3 py-2 rounded-xl bg-white border border-crema-200 text-cafe-900 text-xs focus:outline-none focus:ring-2 focus:ring-terracota-500">
+            </div>
+
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-cafe-700">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal" class="font-medium">$0.00 MXN</span>
+                </div>
+                <div class="flex justify-between text-cafe-700">
+                    <span>Envío</span>
+                    <span id="cart-shipping" class="font-medium">Por calcular</span>
+                </div>
+                <div class="flex justify-between text-lg font-serif font-bold text-cafe-900 pt-2 border-t border-crema-200">
+                    <span>Total</span>
+                    <span id="cart-total">$0.00 MXN</span>
+                </div>
+            </div>
+            <button id="checkout-btn" onclick="checkout()" disabled class="w-full py-3 px-4 rounded-xl bg-terracota-600 hover:bg-terracota-500 disabled:bg-cafe-700/30 disabled:cursor-not-allowed text-crema-50 font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <i data-lucide="receipt" class="w-4 h-4"></i>
+                Finalizar pedido
+            </button>
+        </div>
+    </aside>
+
+    <!-- Contenedor de Confirmación de Pedido -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cafe-900/75 backdrop-blur-sm">
+        <div class="bg-crema-50 rounded-3xl max-w-lg w-full shadow-2xl border border-dorado-400/50 overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-6 py-5 bg-cafe-900 text-crema-50 text-center border-b border-dorado-500/30 shrink-0">
+                <div class="w-12 h-12 mx-auto mb-2.5 rounded-full bg-green-500/20 text-green-300 border border-green-400/40 flex items-center justify-center">
+                    <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold tracking-wide">¡Pedido Confirmado!</h3>
+                <p class="text-[11px] text-crema-200/75 mt-1" id="order-date-text"></p>
+            </div>
+
+            <div class="overflow-y-auto p-6 space-y-5">
+                <div class="bg-crema-100 rounded-2xl p-5 border border-crema-200 text-center">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-cafe-800 mb-2">
+                        Número de pedido
+                    </p>
+                    <div class="bg-white rounded-xl py-3.5 px-4 border border-dorado-400/50 shadow-sm inline-flex items-center justify-center gap-2.5 mx-auto">
+                        <i data-lucide="hash" class="w-5 h-5 text-terracota-600 shrink-0"></i>
+                        <span id="order-folio-text" class="font-mono text-xl sm:text-2xl font-bold tracking-wider text-cafe-900">EL-00000000-000000</span>
+                    </div>
+                    <p class="text-[11px] text-cafe-700 mt-3">
+                        Generado con la fecha y hora exacta de tu compra. Conserva este número como comprobante.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-crema-200 p-4 space-y-3">
+                    <h4 class="font-serif text-base font-bold text-cafe-900 border-b border-crema-100 pb-2">
+                        Resumen de compra
+                    </h4>
+                    <div id="order-items-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 text-xs"></div>
+                    <div class="border-t border-crema-200 pt-3 space-y-1.5 text-xs">
+                        <div class="flex justify-between text-cafe-700">
+                            <span>Subtotal</span>
+                            <span id="order-subtotal" class="font-medium">$0.00 MXN</span>
+                        </div>
+                        <div class="flex justify-between text-cafe-700">
+                            <span>Envío</span>
+                            <span id="order-shipping" class="font-medium">$0.00 MXN</span>
+                        </div>
+                        <div class="flex justify-between text-base font-serif font-bold text-cafe-900 pt-1.5 border-t border-crema-100">
+                            <span>Total pagado</span>
+                            <span id="order-total">$0.00 MXN</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-crema-100 border-t border-crema-200 flex flex-col gap-2.5 shrink-0">
+                <button onclick="sendOrderViaWhatsApp()" class="w-full py-3 px-4 rounded-xl bg-green-600 hover:bg-green-500 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    Enviar pedido por WhatsApp
+                </button>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button onclick="copyOrderNumber()" class="flex-1 py-2.5 px-4 rounded-xl bg-terracota-600 hover:bg-terracota-500 text-crema-50 font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        Copiar número
+                    </button>
+                    <button onclick="closeOrderModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-cafe-900 hover:bg-cafe-800 text-crema-50 font-medium text-sm transition flex items-center justify-center gap-2">
+                        <span>Seguir comprando</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const BOOKS = [
+            {
+                id: 1,
+                title: "Cien años de soledad",
+                author: "Gabriel García Márquez",
+                category: "Clásicos",
+                price: 389,
+                rating: 4.9,
+                publisher: "Editorial Diana",
+                isbn: "978-607-07-4138-8",
+                pages: 496,
+                year: 1967,
+                stock: "En existencia (14 pzas)",
+                coverGradient: "from-[#7C2D12] via-[#9A3412] to-[#431407]",
+                accentColor: "text-amber-300",
+                icon: "sparkles",
+                synopsis: "La historia épica de la familia Buendía a lo largo de siete generaciones en el pueblo ficticio de Macondo. Una obra cumbre del realismo mágico que explora el amor, la soledad y el destino."
+            },
+            {
+                id: 2,
+                title: "Pedro Páramo",
+                author: "Juan Rulfo",
+                category: "Clásicos",
+                price: 249,
+                rating: 4.8,
+                publisher: "RM Verlag",
+                isbn: "978-607-7515-01-2",
+                pages: 132,
+                year: 1955,
+                stock: "En existencia (9 pzas)",
+                coverGradient: "from-[#57534E] via-[#44403C] to-[#1C1917]",
+                accentColor: "text-amber-200",
+                icon: "moon",
+                synopsis: "Juan Preciado viaja a Comala en busca de su padre, Pedro Páramo, solo para descubrir un pueblo habitado por ecos, murmullos y ánimas en pena."
+            },
+            {
+                id: 3,
+                title: "La sombra del viento",
+                author: "Carlos Ruiz Zafón",
+                category: "Ficción",
+                price: 429,
+                rating: 4.9,
+                publisher: "Planeta",
+                isbn: "978-607-07-2346-9",
+                pages: 576,
+                year: 2001,
+                stock: "En existencia (11 pzas)",
+                coverGradient: "from-[#1E293B] via-[#334155] to-[#0F172A]",
+                accentColor: "text-dorado-400",
+                icon: "feather",
+                synopsis: "En la Barcelona de 1945, un joven es llevado por su padre al misterioso Cementerio de los Libros Olvidados, donde elige una novela que cambiará el rumbo de su vida."
+            },
+            {
+                id: 4,
+                title: "Dune",
+                author: "Frank Herbert",
+                category: "Ciencia Ficción",
+                price: 465,
+                rating: 4.8,
+                publisher: "Debolsillo",
+                isbn: "978-607-31-9464-8",
+                pages: 784,
+                year: 1965,
+                stock: "En existencia (7 pzas)",
+                coverGradient: "from-[#B45309] via-[#92400E] to-[#451A03]",
+                accentColor: "text-yellow-200",
+                icon: "sun",
+                synopsis: "En el árido planeta Arrakis, único lugar donde se produce la valiosa especia melange, el joven Paul Atreides se enfrenta a intrigas políticas y a su propio destino profético."
+            },
+            {
+                id: 5,
+                title: "Ficciones",
+                author: "Jorge Luis Borges",
+                category: "Ficción",
+                price: 295,
+                rating: 4.9,
+                publisher: "Debolsillo",
+                isbn: "978-607-31-1085-3",
+                pages: 224,
+                year: 1944,
+                stock: "En existencia (12 pzas)",
+                coverGradient: "from-[#3F3F46] via-[#27272A] to-[#09090B]",
+                accentColor: "text-dorado-400",
+                icon: "infinity",
+                synopsis: "Una colección magistral de cuentos que nos sumergen en laberintos infinitos, bibliotecas totales, espejos y realidades paralelas."
+            },
+            {
+                id: 6,
+                title: "Sapiens: De animales a dioses",
+                author: "Yuval Noah Harari",
+                category: "Historia",
+                price: 449,
+                rating: 4.7,
+                publisher: "Debate",
+                isbn: "978-607-31-3545-0",
+                pages: 496,
+                year: 2011,
+                stock: "En existencia (15 pzas)",
+                coverGradient: "from-[#7F1D1D] via-[#991B1B] to-[#450A0A]",
+                accentColor: "text-amber-100",
+                icon: "globe",
+                synopsis: "Un recorrido fascinante por la historia de la humanidad, desde la evolución de las especies humanas arcaicas hasta las revoluciones cognitiva, agrícola y científica."
+            },
+            {
+                id: 7,
+                title: "Hábitos atómicos",
+                author: "James Clear",
+                category: "Desarrollo Personal",
+                price: 379,
+                rating: 4.8,
+                publisher: "Diana",
+                isbn: "978-607-747-671-9",
+                pages: 336,
+                year: 2018,
+                stock: "En existencia (20 pzas)",
+                coverGradient: "from-[#0F766E] via-[#115E59] to-[#042F2E]",
+                accentColor: "text-amber-200",
+                icon: "compass",
+                synopsis: "Una guía práctica y comprobada para construir buenos hábitos y romper los malos a través de pequeños cambios diarios que generan resultados extraordinarios."
+            },
+            {
+                id: 8,
+                title: "El Principito",
+                author: "Antoine de Saint-Exupéry",
+                category: "Infantil",
+                price: 199,
+                rating: 5.0,
+                publisher: "Salamandra",
+                isbn: "978-849-838-149-8",
+                pages: 96,
+                year: 1943,
+                stock: "En existencia (25 pzas)",
+                coverGradient: "from-[#1D4ED8] via-[#1E40AF] to-[#172554]",
+                accentColor: "text-yellow-300",
+                icon: "star",
+                synopsis: "Un piloto perdido en el desierto conoce a un pequeño príncipe proveniente de otro planeta. Una fábula poética sobre la amistad, el amor y lo esencial de la vida."
+            },
+            {
+                id: 9,
+                title: "Fahrenheit 451",
+                author: "Ray Bradbury",
+                category: "Ciencia Ficción",
+                price: 279,
+                rating: 4.7,
+                publisher: "Debolsillo",
+                isbn: "978-607-31-1616-9",
+                pages: 192,
+                year: 1953,
+                stock: "En existencia (8 pzas)",
+                coverGradient: "from-[#C2410C] via-[#9A3412] to-[#431407]",
+                accentColor: "text-yellow-200",
+                icon: "flame",
+                synopsis: "En un futuro distópico donde los libros están prohibidos, el bombero Guy Montag tiene la tarea de quemarlos, hasta que comienza a cuestionar su mundo y el valor del pensamiento libre."
+            },
+            {
+                id: 10,
+                title: "1984",
+                author: "George Orwell",
+                category: "Ciencia Ficción",
+                price: 259,
+                rating: 4.9,
+                publisher: "Debolsillo",
+                isbn: "978-607-31-1305-2",
+                pages: 352,
+                year: 1949,
+                stock: "En existencia (18 pzas)",
+                coverGradient: "from-[#1F2937] via-[#111827] to-[#030712]",
+                accentColor: "text-red-400",
+                icon: "eye",
+                synopsis: "Winston Smith vive en una sociedad totalitaria vigilada constantemente por el Gran Hermano. Una novela imprescindible sobre el poder, la manipulación y la libertad."
+            },
+            {
+                id: 11,
+                title: "El laberinto de la soledad",
+                author: "Octavio Paz",
+                category: "Historia",
+                price: 319,
+                rating: 4.7,
+                publisher: "FCE",
+                isbn: "978-968-16-0301-4",
+                pages: 351,
+                year: 1950,
+                stock: "En existencia (10 pzas)",
+                coverGradient: "from-[#365314] via-[#3F6212] to-[#1A2E05]",
+                accentColor: "text-amber-200",
+                icon: "landmark",
+                synopsis: "Un ensayo clásico que reflexiona con lucidez y poesía sobre la identidad del mexicano, su historia, sus mitos y su manera de enfrentar la vida y la muerte."
+            },
+            {
+                id: 12,
+                title: "El hombre en busca de sentido",
+                author: "Viktor Frankl",
+                category: "Desarrollo Personal",
+                price: 289,
+                rating: 4.9,
+                publisher: "Herder",
+                isbn: "978-842-54-3202-6",
+                pages: 168,
+                year: 1946,
+                stock: "En existencia (16 pzas)",
+                coverGradient: "from-[#4C1D95] via-[#5B21B6] to-[#2E1065]",
+                accentColor: "text-amber-200",
+                icon: "heart",
+                synopsis: "El psiquiatra Viktor Frankl relata su experiencia en los campos de concentración y expone la logoterapia: la búsqueda de propósito como motor de la existencia humana."
+            }
+        ];
+
+        const CATEGORIES = ["Todos", "Ficción", "Clásicos", "Ciencia Ficción", "Historia", "Desarrollo Personal", "Infantil"];
+        const CUSTOM_BOOKS_KEY = "libreria_el_lector_custom_books";
+
+        const COVER_COLORS = [
+            { name: "Terracota", gradient: "from-[#7C2D12] via-[#9A3412] to-[#431407]" },
+            { name: "Pizarra", gradient: "from-[#1E293B] via-[#334155] to-[#0F172A]" },
+            { name: "Bosque", gradient: "from-[#0F766E] via-[#115E59] to-[#042F2E]" },
+            { name: "Carmesí", gradient: "from-[#7F1D1D] via-[#991B1B] to-[#450A0A]" },
+            { name: "Ámbar", gradient: "from-[#B45309] via-[#92400E] to-[#451A03]" },
+            { name: "Índigo", gradient: "from-[#1D4ED8] via-[#1E40AF] to-[#172554]" },
+            { name: "Oliva", gradient: "from-[#365314] via-[#3F6212] to-[#1A2E05]" },
+            { name: "Ciruela", gradient: "from-[#4C1D95] via-[#5B21B6] to-[#2E1065]" }
+        ];
+
+        const loadCustomBooks = () => {
+            try {
+                const raw = localStorage.getItem(CUSTOM_BOOKS_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return;
+                parsed.forEach(book => {
+                    if (book && book.id && !BOOKS.some(b => b.id === book.id)) {
+                        BOOKS.unshift({ ...book, isCustom: true });
+                    }
+                });
+            } catch (err) {
+                console.error("Error al cargar libros personalizados:", err);
+            }
+        };
+
+        const saveCustomBooks = () => {
+            try {
+                const customOnly = BOOKS.filter(b => b.isCustom);
+                localStorage.setItem(CUSTOM_BOOKS_KEY, JSON.stringify(customOnly));
+            } catch (err) {
+                console.error("Error al guardar libros personalizados:", err);
+            }
+        };
+
+        const selectCoverGradient = (gradient) => {
+            document.getElementById("new-cover-gradient").value = gradient;
+            renderCoverColorPicker();
+        };
+
+        const renderCoverColorPicker = () => {
+            const container = document.getElementById("cover-color-picker");
+            if (!container) return;
+            const current = document.getElementById("new-cover-gradient").value;
+            container.innerHTML = COVER_COLORS.map(c => {
+                const active = c.gradient === current ? "ring-2 ring-terracota-600 ring-offset-2" : "opacity-85 hover:opacity-100";
+                return `
+                    <button
+                        type="button"
+                        onclick="selectCoverGradient('${c.gradient}')"
+                        title="${c.name}"
+                        class="h-10 rounded-xl bg-gradient-to-br ${c.gradient} border border-white/20 shadow-sm transition ${active}"
+                    ></button>
+                `;
+            }).join("");
+        };
+
+        const ADD_BOOK_PASSWORD = "0508";
+        let isAddBookUnlocked = false;
+
+        const openAddBookAuthModal = () => {
+            document.getElementById("auth-error").classList.add("hidden");
+            const input = document.getElementById("add-book-password");
+            input.value = "";
+            const modal = document.getElementById("add-book-auth-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+            lucide.createIcons();
+            setTimeout(() => input.focus(), 50);
+        };
+
+        const closeAddBookAuthModal = () => {
+            const modal = document.getElementById("add-book-auth-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.style.overflow = "";
+        };
+
+        const handleAuthModalBackdrop = (e) => {
+            if (e.target.id === "add-book-auth-modal") closeAddBookAuthModal();
+        };
+
+        const verifyAddBookPassword = (e) => {
+            e.preventDefault();
+            const input = document.getElementById("add-book-password");
+            const errorEl = document.getElementById("auth-error");
+            if (input.value === ADD_BOOK_PASSWORD) {
+                isAddBookUnlocked = true;
+                errorEl.classList.add("hidden");
+                closeAddBookAuthModal();
+                showAddBookFormModal();
+            } else {
+                errorEl.classList.remove("hidden");
+                input.select();
+            }
+        };
+
+        const showAddBookFormModal = () => {
+            document.getElementById("form-error").classList.add("hidden");
+            renderCoverColorPicker();
+            const modal = document.getElementById("add-book-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+            lucide.createIcons();
+        };
+
+        const openAddBookModal = () => {
+            if (!isAddBookUnlocked) {
+                openAddBookAuthModal();
+                return;
+            }
+            showAddBookFormModal();
+        };
+
+        const closeAddBookModal = () => {
+            const modal = document.getElementById("add-book-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.style.overflow = "";
+        };
+
+        let lastOrderFolio = '';
+        let lastOrderSummary = null;
+        let deliveryMethod = 'shipping';
+
+        const setDeliveryMethod = (method) => {
+            deliveryMethod = method;
+            const shippingBtn = document.getElementById('delivery-shipping');
+            const pickupBtn = document.getElementById('delivery-pickup');
+            if (shippingBtn && pickupBtn) {
+                if (method === 'shipping') {
+                    shippingBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold border border-cafe-900 bg-cafe-900 text-crema-50 transition';
+                    pickupBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold border border-crema-200 bg-white text-cafe-800 hover:border-terracota-500 transition';
+                } else {
+                    pickupBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold border border-cafe-900 bg-cafe-900 text-crema-50 transition';
+                    shippingBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold border border-crema-200 bg-white text-cafe-800 hover:border-terracota-500 transition';
+                }
+            }
+            updateCartUI();
+        };
+
+        const calculateShipping = (subtotal) => {
+            if (subtotal === 0) return 0;
+            if (deliveryMethod === 'pickup') return 0;
+            return subtotal >= 1000 ? 0 : 99;
+        };
+
+        const checkout = () => {
+            if (state.cart.length === 0) return;
+
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const year = now.getFullYear();
+            const month = pad(now.getMonth() + 1);
+            const day = pad(now.getDate());
+            const hours = pad(now.getHours());
+            const minutes = pad(now.getMinutes());
+            const seconds = pad(now.getSeconds());
+
+            lastOrderFolio = `EL-${year}${month}${day}-${hours}${minutes}${seconds}`;
+
+            const dateStr = now.toLocaleDateString('es-MX', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            const timeStr = now.toLocaleTimeString('es-MX', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+
+            let subtotal = 0;
+            const orderItems = state.cart.map(item => {
+                const book = BOOKS.find(b => b.id === item.bookId);
+                const itemTotal = book.price * item.quantity;
+                subtotal += itemTotal;
+                return { book, quantity: item.quantity, itemTotal };
+            });
+
+            const shipping = calculateShipping(subtotal);
+            const total = subtotal + shipping;
+            const giftNote = (document.getElementById('gift-note-input')?.value || '').trim();
+
+            lastOrderSummary = {
+                folio: lastOrderFolio,
+                dateStr,
+                timeStr,
+                deliveryMethod,
+                giftNote,
+                items: orderItems.map(({ book, quantity, itemTotal }) => ({
+                    title: book.title,
+                    isbn: book.isbn,
+                    quantity,
+                    itemTotal
+                })),
+                subtotal,
+                shipping,
+                total
+            };
+
+            document.getElementById('order-folio-text').textContent = lastOrderFolio;
+            document.getElementById('order-date-text').textContent = `${dateStr} • ${timeStr} hrs`;
+
+            document.getElementById('order-items-list').innerHTML = orderItems.map(({ book, quantity, itemTotal }) => `
+                <div class="flex justify-between items-start gap-2 pb-2 border-b border-crema-100 last:border-b-0 last:pb-0">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-cafe-900 truncate">${book.title} <span class="text-terracota-600">x${quantity}</span></p>
+                        <p class="text-[11px] text-cafe-700 font-mono">ISBN: ${book.isbn}</p>
+                    </div>
+                    <span class="font-semibold text-cafe-900 whitespace-nowrap">${formatMXN(itemTotal)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('order-subtotal').textContent = `${formatMXN(subtotal)} MXN`;
+            const orderShippingEl = document.getElementById('order-shipping');
+            orderShippingEl.textContent = deliveryMethod === 'pickup'
+                ? 'Gratis (Recoger en tienda)'
+                : (shipping === 0 ? '¡Gratis!' : `${formatMXN(shipping)} MXN`);
+            orderShippingEl.className = shipping === 0 ? 'font-semibold text-green-700' : 'font-medium';
+            document.getElementById('order-total').textContent = `${formatMXN(total)} MXN`;
+
+            state.cart = [];
+            if (document.getElementById('gift-note-input')) {
+                document.getElementById('gift-note-input').value = '';
+            }
+            updateCartUI();
+            toggleCart(false);
+
+            const orderModal = document.getElementById('order-modal');
+            orderModal.classList.remove('hidden');
+            orderModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        };
+
+        const sendOrderViaWhatsApp = () => {
+            if (!lastOrderSummary) return;
+            const phone = '52555579101167';
+            const itemsText = lastOrderSummary.items
+                .map(i => `• ${i.title} (x${i.quantity}) - ISBN: ${i.isbn} - ${formatMXN(i.itemTotal)}`)
+                .join('\n');
+            const deliveryLabel = lastOrderSummary.deliveryMethod === 'pickup'
+                ? 'Recoger en tienda (Coacalco)'
+                : 'Envío a domicilio';
+            const shippingText = lastOrderSummary.shipping === 0 ? '¡Gratis!' : `${formatMXN(lastOrderSummary.shipping)} MXN`;
+            const giftLine = lastOrderSummary.giftNote ? `*Dedicatoria:* ${lastOrderSummary.giftNote}\n` : '';
+            const message =
+                `Hola, Reader´s Library. Acabo de realizar un pedido:\n\n` +
+                `*Número de pedido:* ${lastOrderSummary.folio}\n` +
+                `*Fecha:* ${lastOrderSummary.dateStr} (${lastOrderSummary.timeStr} hrs)\n` +
+                `*Entrega:* ${deliveryLabel}\n` +
+                giftLine +
+                `\n*Libros:*\n${itemsText}\n\n` +
+                `*Subtotal:* ${formatMXN(lastOrderSummary.subtotal)} MXN\n` +
+                `*Envío:* ${shippingText}\n` +
+                `*Total:* ${formatMXN(lastOrderSummary.total)} MXN`;
+
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        };
+
+        const copyOrderNumber = () => {
+            if (!lastOrderFolio) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = lastOrderFolio;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Número de pedido ${lastOrderFolio} copiado`);
+            } catch (err) {
+                console.error('Error al copiar número de pedido:', err);
+                showToast('No se pudo copiar el número de pedido');
+            }
+            document.body.removeChild(tempInput);
+        };
+
+        const closeOrderModal = () => {
+            const orderModal = document.getElementById('order-modal');
+            orderModal.classList.add('hidden');
+            orderModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        };
+
+        const handleAddModalBackdrop = (e) => {
+            if (e.target.id === 'add-book-modal') closeAddBookModal();
+        };
+
+        const handleAddBookSubmit = (e) => {
+            e.preventDefault();
+            const errorBox = document.getElementById('form-error');
+            const title = document.getElementById('new-title').value.trim();
+            const author = document.getElementById('new-author').value.trim();
+            const category = document.getElementById('new-category').value;
+            const price = parseFloat(document.getElementById('new-price').value);
+            const isbn = document.getElementById('new-isbn').value.trim();
+            const publisher = document.getElementById('new-publisher').value.trim() || 'Edición Independiente';
+            const year = parseInt(document.getElementById('new-year').value, 10) || new Date().getFullYear();
+            const pages = parseInt(document.getElementById('new-pages').value, 10) || 200;
+            const coverGradient = document.getElementById('new-cover-gradient').value;
+            const synopsis = document.getElementById('new-synopsis').value.trim() || 'Sinopsis disponible próximamente en Librería El Lector.';
+
+            if (!title || !author || !isbn || isNaN(price) || price <= 0) {
+                errorBox.textContent = 'Por favor completa título, autor, ISBN-13 y un precio válido mayor a 0.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+
+            const categoryIcons = {
+                'Ficción': 'feather',
+                'Clásicos': 'sparkles',
+                'Ciencia Ficción': 'orbit',
+                'Historia': 'landmark',
+                'Desarrollo Personal': 'compass',
+                'Infantil': 'star'
+            };
+
+            const newBook = {
+                id: Date.now(),
+                title,
+                author,
+                category,
+                price,
+                rating: 4.8,
+                publisher,
+                isbn,
+                pages,
+                year,
+                stock: 'En existencia (5 pzas)',
+                coverGradient,
+                accentColor: 'text-amber-200',
+                icon: categoryIcons[category] || 'book-open',
+                synopsis,
+                isCustom: true
+            };
+
+            BOOKS.unshift(newBook);
+            saveCustomBooks();
+            renderLatestReleases();
+            renderBooks();
+
+            document.getElementById('add-book-form').reset();
+            document.getElementById('new-cover-gradient').value = COVER_COLORS[0].gradient;
+            closeAddBookModal();
+            showToast(`"${newBook.title}" se añadió al catálogo`);
+        };
+
+        const deleteCustomBook = (bookId) => {
+            const idx = BOOKS.findIndex(b => b.id === bookId && b.isCustom);
+            if (idx === -1) return;
+            const removed = BOOKS.splice(idx, 1)[0];
+            state.cart = state.cart.filter(i => i.bookId !== bookId);
+            saveCustomBooks();
+            updateCartUI();
+            renderLatestReleases();
+            renderBooks();
+            closeModal();
+            showToast(`"${removed.title}" fue eliminado del catálogo`);
+        };
+
+        let state = {
+            searchQuery: "",
+            selectedCategory: "Todos",
+            sortBy: "featured",
+            cart: []
+        };
+
+        const formatMXN = (amount) => {
+            return new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: 'MXN'
+            }).format(amount);
+        };
+
+        const renderStars = (rating) => {
+            const fullStars = Math.floor(rating);
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= fullStars) {
+                    html += `<i data-lucide="star" class="w-3.5 h-3.5 fill-dorado-400 text-dorado-400"></i>`;
+                } else {
+                    html += `<i data-lucide="star" class="w-3.5 h-3.5 text-crema-200 fill-crema-200"></i>`;
+                }
+            }
+            return `<div class="flex items-center gap-0.5">${html}<span class="text-xs text-cafe-700 ml-1 font-medium">${rating.toFixed(1)}</span></div>`;
+        };
+
+        const renderCategoryButtons = () => {
+            const container = document.getElementById('category-filters');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.selectedCategory === cat;
+                const activeClasses = "bg-cafe-900 text-crema-50 border-cafe-900 shadow-sm";
+                const inactiveClasses = "bg-crema-50 text-cafe-800 border-crema-200 hover:border-terracota-500 hover:text-terracota-600";
+                return `
+                    <button
+                        onclick="selectCategory('${cat}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition ${isActive ? activeClasses : inactiveClasses}"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        };
+
+        const getFilteredBooks = () => {
+            const query = state.searchQuery.trim().toLowerCase();
+            let filtered = BOOKS.filter(book => {
+                const matchesCategory = state.selectedCategory === 'Todos' || book.category === state.selectedCategory;
+                const matchesQuery = !query ||
+                    book.title.toLowerCase().includes(query) ||
+                    book.author.toLowerCase().includes(query) ||
+                    (book.isbn && book.isbn.toLowerCase().includes(query));
+                return matchesCategory && matchesQuery;
+            });
+
+            if (state.sortBy === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (state.sortBy === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (state.sortBy === 'title-asc') {
+                filtered.sort((a, b) => a.title.localeCompare(b.title, 'es'));
+            }
+
+            return filtered;
+        };
+
+        const renderLatestReleases = () => {
+            const grid = document.getElementById('latest-releases-grid');
+            if (!grid) return;
+
+            const latest = [...BOOKS]
+                .sort((a, b) => (b.year || 0) - (a.year || 0))
+                .slice(0, 4);
+
+            grid.innerHTML = latest.map(book => `
+                <article
+                    class="flex justify-center group cursor-pointer"
+                    onclick="openModal(${book.id})"
+                    title="${book.title} — ${book.author}"
+                    aria-label="Ver detalles de ${book.title}"
+                >
+                    <div class="relative w-full max-w-[190px] aspect-[2/3] rounded-r-xl rounded-l-sm bg-gradient-to-br ${book.coverGradient} book-spine p-5 flex flex-col justify-between text-center shadow-md group-hover:shadow-xl group-hover:-translate-y-1.5 transition-all duration-300 border border-white/10">
+                        <span class="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider bg-cafe-900/80 text-dorado-400 px-2 py-0.5 rounded-full border border-dorado-400/30">
+                            ${book.year}
+                        </span>
+                        <div class="border-b border-white/20 pb-2 pt-4">
+                            <i data-lucide="${book.icon}" class="w-5 h-5 mx-auto ${book.accentColor} opacity-90"></i>
+                        </div>
+                        <div class="my-auto px-1">
+                            <h4 class="font-serif text-base font-bold text-crema-50 leading-snug line-clamp-2 drop-shadow">${book.title}</h4>
+                            <p class="text-[11px] text-crema-200/90 mt-2 uppercase tracking-wider font-medium">${book.author}</p>
+                        </div>
+                        <div class="text-[9px] tracking-[0.2em] uppercase ${book.accentColor} opacity-80 border-t border-white/20 pt-2">
+                            El Lector
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        };
+
+        const renderBooks = () => {
+            const grid = document.getElementById('books-grid');
+            const emptyState = document.getElementById('empty-state');
+            const resultsCount = document.getElementById('results-count');
+            const filtered = getFilteredBooks();
+
+            resultsCount.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'libro' : 'libros'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(book => `
+                <article class="bg-white rounded-2xl border border-crema-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group">
+                    <div class="p-4 bg-crema-100/70 flex justify-center cursor-pointer" onclick="openModal(${book.id})">
+                        <div class="relative w-40 h-56 rounded-r-lg rounded-l-sm bg-gradient-to-br ${book.coverGradient} book-spine p-4 flex flex-col justify-between text-center shadow-md group-hover:-translate-y-1 transition-transform duration-300 border border-white/10">
+                            <div class="border-b border-white/20 pb-2">
+                                <i data-lucide="${book.icon}" class="w-4 h-4 mx-auto ${book.accentColor} opacity-90"></i>
+                            </div>
+                            <div class="my-auto px-1">
+                                <h4 class="font-serif text-sm font-bold text-crema-50 leading-snug line-clamp-2 drop-shadow">${book.title}</h4>
+                                <p class="text-[10px] text-crema-200/90 mt-1.5 uppercase tracking-wider font-medium">${book.author}</p>
+                            </div>
+                            <div class="text-[9px] tracking-[0.2em] uppercase ${book.accentColor} opacity-80 border-t border-white/20 pt-1.5">
+                                El Lector
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 flex-1 flex flex-col">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-terracota-600 bg-terracota-500/10 px-2.5 py-0.5 rounded-full">
+                                ${book.category}
+                            </span>
+                            ${renderStars(book.rating)}
+                        </div>
+
+                        <h3 class="font-serif text-lg font-bold text-cafe-900 leading-tight mb-1 cursor-pointer hover:text-terracota-600 transition" onclick="openModal(${book.id})">
+                            ${book.title}
+                        </h3>
+                        <p class="text-sm text-cafe-700 mb-3">${book.author}</p>
+
+                        <div class="mt-auto pt-3 border-t border-crema-100">
+                            <p class="text-xl font-serif font-bold text-cafe-900 mb-3">${formatMXN(book.price)} <span class="text-[11px] font-sans font-normal text-cafe-700">MXN</span></p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="openModal(${book.id})" class="py-2 px-3 rounded-xl border border-crema-200 text-cafe-800 hover:bg-crema-100 text-xs font-medium transition">
+                                    Ver detalles
+                                </button>
+                                <button onclick="addToCart(${book.id})" class="py-2 px-3 rounded-xl bg-terracota-600 hover:bg-terracota-500 text-crema-50 text-xs font-medium transition shadow-sm flex items-center justify-center gap-1.5 active:scale-95">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        };
+
+        const handleSearch = (val) => {
+            state.searchQuery = val;
+            document.getElementById('clear-search').classList.toggle('hidden', val.length === 0);
+            renderBooks();
+        };
+
+        const clearSearch = () => {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            handleSearch('');
+            input.focus();
+        };
+
+        const selectCategory = (cat) => {
+            state.selectedCategory = cat;
+            renderCategoryButtons();
+            renderBooks();
+        };
+
+        const handleSort = (val) => {
+            state.sortBy = val;
+            renderBooks();
+        };
+
+        const resetFilters = (e) => {
+            if (e) e.preventDefault();
+            state.searchQuery = '';
+            state.selectedCategory = 'Todos';
+            state.sortBy = 'featured';
+            document.getElementById('search-input').value = '';
+            document.getElementById('sort-select').value = 'featured';
+            document.getElementById('clear-search').classList.add('hidden');
+            renderCategoryButtons();
+            renderBooks();
+        };
+
+        const openModal = (bookId) => {
+            const book = BOOKS.find(b => b.id === bookId);
+            if (!book) return;
+
+            const deleteBtn = book.isCustom
+                ? `<button type="button" onclick="deleteCustomBook(${book.id})" class="mt-4 text-xs text-red-700 hover:underline flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Eliminar libro añadido
+                   </button>`
+                : '';
+
+            const content = document.getElementById('modal-content');
+            content.innerHTML = `
+                <div class="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+                    <div class="w-44 h-64 shrink-0 rounded-r-xl rounded-l-sm bg-gradient-to-br ${book.coverGradient} book-spine p-5 flex flex-col justify-between text-center shadow-lg border border-white/10">
+                        <div class="border-b border-white/20 pb-2">
+                            <i data-lucide="${book.icon}" class="w-5 h-5 mx-auto ${book.accentColor}"></i>
+                        </div>
+                        <div class="my-auto">
+                            <h4 class="font-serif text-base font-bold text-crema-50 leading-snug">${book.title}</h4>
+                            <p class="text-[11px] text-crema-200/90 mt-2 uppercase tracking-wider">${book.author}</p>
+                        </div>
+                        <div class="text-[10px] tracking-[0.2em] uppercase ${book.accentColor} opacity-80 border-t border-white/20 pt-2">
+                            Edición Especial
+                        </div>
+                    </div>
+
+                    <div class="flex-1 text-center sm:text-left">
+                        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-terracota-600 bg-terracota-500/10 px-3 py-1 rounded-full mb-2">
+                            ${book.category}
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-cafe-900 leading-tight mb-1">${book.title}</h3>
+                        <p class="text-base text-cafe-700 mb-3">${book.author}</p>
+
+                        <div class="flex items-center justify-center sm:justify-start gap-3 mb-4">
+                            ${renderStars(book.rating)}
+                            <span class="text-xs text-green-700 bg-green-100 px-2.5 py-0.5 rounded-full font-medium">${book.stock}</span>
+                        </div>
+
+                        <p class="text-sm text-cafe-800 leading-relaxed mb-5">${book.synopsis}</p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-crema-100 rounded-2xl p-3 mb-5 text-center border border-crema-200">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-cafe-700">Editorial</p>
+                                <p class="text-xs font-semibold text-cafe-900 mt-0.5 truncate" title="${book.publisher}">${book.publisher}</p>
+                            </div>
+                            <div class="sm:border-l border-crema-200">
+                                <p class="text-[10px] uppercase tracking-wider text-cafe-700">Páginas</p>
+                                <p class="text-xs font-semibold text-cafe-900 mt-0.5">${book.pages} págs.</p>
+                            </div>
+                            <div class="sm:border-l border-crema-200">
+                                <p class="text-[10px] uppercase tracking-wider text-cafe-700">Año</p>
+                                <p class="text-xs font-semibold text-cafe-900 mt-0.5">${book.year}</p>
+                            </div>
+                            <div class="sm:border-l border-crema-200">
+                                <p class="text-[10px] uppercase tracking-wider text-cafe-700">ISBN-13</p>
+                                <p class="text-xs font-semibold text-cafe-900 mt-0.5 font-mono truncate" title="${book.isbn}">${book.isbn}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center gap-3">
+                            <p class="text-2xl font-serif font-bold text-cafe-900">${formatMXN(book.price)} <span class="text-xs font-sans font-normal text-cafe-700">MXN</span></p>
+                            <button onclick="addToCart(${book.id}); closeModal();" class="w-full sm:flex-1 py-3 px-5 rounded-xl bg-terracota-600 hover:bg-terracota-500 text-crema-50 text-sm font-semibold shadow-md transition flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                Agregar al carrito
+                            </button>
+                            <button type="button" onclick="shareBook(${book.id})" class="w-full sm:w-auto py-3 px-4 rounded-xl border border-crema-200 bg-white hover:bg-crema-100 text-cafe-900 text-sm font-medium transition flex items-center justify-center gap-1.5" title="Compartir libro">
+                                <i data-lucide="share-2" class="w-4 h-4 text-terracota-600"></i>
+                                <span>Compartir</span>
+                            </button>
+                        </div>
+                        ${deleteBtn}
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('book-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        };
+
+        const shareBook = async (bookId) => {
+            const book = BOOKS.find(b => b.id === bookId);
+            if (!book) return;
+            const text = `${book.title} — ${book.author} (ISBN: ${book.isbn}) · ${formatMXN(book.price)} MXN en Reader´s Library`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: book.title, text, url: window.location.href });
+                    return;
+                } catch (_) {}
+            }
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Ficha del libro copiada para compartir');
+            } catch (_) {
+                showToast('No se pudo copiar la ficha');
+            }
+            document.body.removeChild(tempInput);
+        };
+
+        const closeModal = () => {
+            const modal = document.getElementById('book-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        };
+
+        const handleModalBackdrop = (e) => {
+            if (e.target.id === 'book-modal') closeModal();
+        };
+
+        const toggleCart = (open) => {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-backdrop');
+            if (open) {
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        };
+
+        const addToCart = (bookId) => {
+            const existing = state.cart.find(item => item.bookId === bookId);
+            const book = BOOKS.find(b => b.id === bookId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                state.cart.push({ bookId, quantity: 1 });
+            }
+            updateCartUI();
+            showToast(`"${book.title}" agregado al carrito`);
+        };
+
+        const updateQuantity = (bookId, delta) => {
+            const item = state.cart.find(i => i.bookId === bookId);
+            if (!item) return;
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                state.cart = state.cart.filter(i => i.bookId !== bookId);
+            }
+            updateCartUI();
+        };
+
+        const removeFromCart = (bookId) => {
+            state.cart = state.cart.filter(i => i.bookId !== bookId);
+            updateCartUI();
+        };
+
+        const updateCartUI = () => {
+            const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-badge-desktop').textContent = totalItems;
+            document.getElementById('cart-badge-mobile').textContent = totalItems;
+
+            const container = document.getElementById('cart-items');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            if (state.cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-crema-100 flex items-center justify-center mb-3 border border-crema-200">
+                            <i data-lucide="shopping-bag" class="w-7 h-7 text-cafe-700/40"></i>
+                        </div>
+                        <p class="font-serif text-lg font-bold text-cafe-900">Tu carrito está vacío</p>
+                        <p class="text-xs text-cafe-700 mt-1">Explora nuestro catálogo y agrega tus próximas lecturas.</p>
+                    </div>
+                `;
+                document.getElementById('cart-subtotal').textContent = '$0.00 MXN';
+                document.getElementById('cart-shipping').textContent = 'Por calcular';
+                document.getElementById('cart-total').textContent = '$0.00 MXN';
+                checkoutBtn.disabled = true;
+                lucide.createIcons();
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+            let subtotal = 0;
+
+            container.innerHTML = state.cart.map(item => {
+                const book = BOOKS.find(b => b.id === item.bookId);
+                const itemTotal = book.price * item.quantity;
+                subtotal += itemTotal;
+                return `
+                    <div class="flex gap-3 bg-white p-3 rounded-2xl border border-crema-200 shadow-sm">
+                        <div class="w-14 h-20 rounded-r-md rounded-l-sm bg-gradient-to-br ${book.coverGradient} shrink-0 flex items-center justify-center book-spine">
+                            <i data-lucide="${book.icon}" class="w-4 h-4 ${book.accentColor}"></i>
+                        </div>
+                        <div class="flex-1 min-w-0 flex flex-col justify-between">
+                            <div class="flex justify-between items-start gap-2">
+                                <div class="min-w-0">
+                                    <h4 class="font-serif text-sm font-bold text-cafe-900 truncate">${book.title}</h4>
+                                    <p class="text-xs text-cafe-700 truncate">${book.author}</p>
+                                </div>
+                                <button onclick="removeFromCart(${book.id})" class="text-cafe-700/50 hover:text-terracota-600 transition p-0.5" title="Eliminar">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center border border-crema-200 rounded-lg bg-crema-50">
+                                    <button onclick="updateQuantity(${book.id}, -1)" class="px-2 py-0.5 text-cafe-800 hover:bg-crema-200 rounded-l-lg transition font-bold">-</button>
+                                    <span class="px-2.5 text-xs font-semibold">${item.quantity}</span>
+                                    <button onclick="updateQuantity(${book.id}, 1)" class="px-2 py-0.5 text-cafe-800 hover:bg-crema-200 rounded-r-lg transition font-bold">+</button>
+                                </div>
+                                <span class="text-sm font-bold text-cafe-900">${formatMXN(itemTotal)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const shipping = calculateShipping(subtotal);
+            const total = subtotal + shipping;
+
+            document.getElementById('cart-subtotal').textContent = `${formatMXN(subtotal)} MXN`;
+            const shippingEl = document.getElementById('cart-shipping');
+            shippingEl.textContent = deliveryMethod === 'pickup'
+                ? 'Gratis (Tienda)'
+                : (shipping === 0 ? '¡Gratis!' : `${formatMXN(shipping)} MXN`);
+            shippingEl.className = shipping === 0 ? 'font-semibold text-green-700' : 'font-medium';
+            document.getElementById('cart-total').textContent = `${formatMXN(total)} MXN`;
+
+            lucide.createIcons();
+        };
+
+        const showToast = (message) => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'animate-toast bg-cafe-900 text-crema-50 px-4 py-3 rounded-xl shadow-xl border border-dorado-400/40 text-sm flex items-center gap-2.5';
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-dorado-400 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        };
+
+        window.onload = () => {
+            loadCustomBooks();
+            renderCategoryButtons();
+            renderLatestReleases();
+            renderBooks();
+            updateCartUI();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
